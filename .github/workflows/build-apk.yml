@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -24,10 +24,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK 37
-        run: sdkmanager "platforms;android-37"
+      - name: Install SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          yes | sdkmanager --licenses
 
-      - name: Generate debug signing key
+      - name: Create debug keystore
         run: |
           keytool -genkeypair -v \
             -keystore debug.keystore \
@@ -40,9 +42,9 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Build YUVZ APK
+      - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
