@@ -1,0 +1,6 @@
+{
+  "name": "Stickman vs Zombies",
+  "description": "3D cartoon stickman zombie survival game with 20 missions, 8 environments, 5 upgradeable weapons, boss fights, touch controls, and Web Audio sound.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

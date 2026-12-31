@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1a2b" />
+  <title>Stickman vs Zombies</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <!-- Live 3D Three.js Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Damage / Screen Effects Overlay -->
+    <div id="damage-flash"></div>
+    <div id="heal-flash"></div>
+    <div id="freeze-flash"></div>
+    <div id="floating-popups"></div>
+
+    <!-- Studio Loading Splash ("MADE BY YUV") -->
+    <div id="loading-screen" class="screen active">
+      <div class="loading-box">
+        <div class="studio-badge">★ YUV STUDIOS PRESENTS ★</div>
+        <h1 class="game-logo loading-logo">
+          <span class="logo-stick">STICKMAN</span>
+          <span class="logo-vs">VS</span>
+          <span class="logo-zomb">ZOMBIES</span>
+        </h1>
+        <div class="made-by-line">MADE BY <span class="made-by-name">YUV</span></div>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <p id="loading-status" class="loading-status">Loading 3D World &amp; Regions...</p>
+      </div>
+    </div>
+
+    <!-- HOME SCREEN (live 3D animated scene behind) -->
+    <div id="home-screen" class="screen">
+      <div class="home-top-bar">
+        <div class="coin-pill" id="home-coins">
+          <span class="coin-icon">●</span>
+          <span id="home-coin-val">0</span>
+        </div>
+        <div class="progress-pill" id="btn-open-stats" style="cursor:pointer">
+          <span class="prog-star">LV</span>
+          <span id="home-level-val">1</span>
+        </div>
+        <div class="progress-pill">
+          <span class="prog-star">★</span>
+          <span id="home-progress-val">0/20</span>
+        </div>
+        <div class="top-icon-actions">
+          <button class="icon-btn badge-host" id="btn-open-daily" aria-label="Daily Rewards & Achievements" title="Rewards">
+            🎁<span id="badge-rewards" class="notif-dot hidden">!</span>
+          </button>
+          <button class="icon-btn" id="btn-quick-sound" aria-label="Toggle Sound" title="Sound">
+            <span id="quick-sound-icon">🔊</span>
+          </button>
+          <button class="icon-btn" id="btn-quick-music" aria-label="Toggle Music" title="Music">
+            <span id="quick-music-icon">♪</span>
+          </button>
+          <button class="icon-btn" id="btn-open-settings" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="home-hero-header">
+        <div class="home-studio-tag">MADE BY YUV</div>
+        <h1 class="game-logo">
+          <span class="logo-stick">STICKMAN</span>
+          <span class="logo-vs">VS</span>
+          <span class="logo-zomb">ZOMBIES</span>
+        </h1>
+        <div id="home-hero-tag" class="hero-tag">HERO: CYAN STRIKER</div>
+      </div>
+
+      <div class="home-action-dock">
+        <div class="home-side-left">
+          <button class="menu-btn btn-secondary" id="btn-open-world">
+            <span class="btn-ico">🌍</span>
+            <span>WORLD</span>
+          </button>
+          <button class="menu-btn btn-secondary" id="btn-open-characters">
+            <span class="btn-ico">🎨</span>
+            <span>SKINS</span>
+          </button>
+          <button class="menu-btn btn-secondary" id="btn-open-weapons">
+            <span class="btn-ico">🔫</span>
+            <span>GEAR</span>
+          </button>
+        </div>
+
+        <div class="home-center-cta">
+          <button class="menu-btn btn-play" id="btn-play-continue">
+            <span class="play-tri">▶</span>
+            <div class="play-copy">
+              <span class="play-main">PLAY</span>
+              <span class="play-sub" id="home-next-mission-label">MISSION 1</span>
+            </div>
+          </button>
+          <button class="menu-btn btn-endless" id="btn-play-endless">
+            ♾ ENDLESS
+          </button>
+        </div>
+
+        <div class="home-side-right">
+          <button class="menu-btn btn-accent" id="btn-open-missions">
+            <span class="btn-ico">🗺</span>
+            <span>MISSIONS</span>
+          </button>
+          <button class="menu-btn btn-secondary" id="btn-open-safehouse">
+            <span class="btn-ico">🏠</span>
+            <span>BASE</span>
+          </button>
+          <button class="menu-btn btn-purple" id="btn-open-skills">
+            <span class="btn-ico">✨</span>
+            <span>SKILLS</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="home-footer-links">
+        <button class="mini-link-btn" id="btn-open-shop">UPGRADES</button>
+        <button class="mini-link-btn" id="btn-open-cutscenes">STORY</button>
+        <button class="mini-link-btn" id="btn-open-credits">CREDITS</button>
+        <span class="footer-sep">•</span>
+        <span class="footer-save-note" id="save-status-note">MADE BY YUV • SAVED</span>
+      </div>
+    </div>
+
+    <!-- WORLD MAP MODAL (5 EXPLORABLE REGIONS) -->
+    <div id="panel-world" class="modal-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-world">◀</button>
+          <h2>WORLD MAP (5 REGIONS)</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div id="world-regions-grid" class="regions-grid"></div>
+      </div>
+    </div>
+
+    <!-- MISSIONS MODAL -->
+    <div id="panel-missions" class="modal-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-missions">◀</button>
+          <h2>20 CAMPAIGN MISSIONS</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div id="missions-grid" class="missions-grid"></div>
+      </div>
+    </div>
+
+    <!-- CHARACTER CUSTOMIZATION (10 SKINS) -->
+    <div id="panel-characters" class="modal-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-characters">◀</button>
+          <h2>SKINS (10 HEROES)</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div id="characters-grid" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- WEAPONS & INVENTORY MODAL -->
+    <div id="panel-weapons" class="modal-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-weapons">◀</button>
+          <h2>WEAPONS &amp; INVENTORY</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div class="section-sub-hdr">CONSUMABLE ITEMS</div>
+        <div id="inventory-items-row" class="inventory-row"></div>
+        <div class="section-sub-hdr">WEAPONS ARSENAL</div>
+        <div id="weapons-grid" class="cards-grid"></div>
+      </div>
+    </div>
+
+    <!-- SAFE HOUSE MODAL -->
+    <div id="panel-safehouse" class="modal-screen">
+      <div class="modal-card">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-safehouse">◀</button>
+          <h2>SAFE HOUSE BASE</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div id="safehouse-list" class="shop-list"></div>
+      </div>
+    </div>
+
+    <!-- SKILL TREE MODAL -->
+    <div id="panel-skills" class="modal-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-skills">◀</button>
+          <h2>SKILL TREE</h2>
+          <div class="progress-pill compact">SP: <span id="skill-points-val">0</span></div>
+        </div>
+        <div id="skills-grid" class="skills-grid"></div>
+      </div>
+    </div>
+
+    <!-- DAILY REWARDS & ACHIEVEMENTS MODAL -->
+    <div id="panel-daily" class="modal-screen">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-daily">◀</button>
+          <h2>REWARDS &amp; ACHIEVEMENTS</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div class="tab-bar">
+          <button id="tab-daily-btn" class="tab-btn active">🎁 DAILY LOGIN</button>
+          <button id="tab-ach-btn" class="tab-btn">🏆 ACHIEVEMENTS</button>
+        </div>
+        <div id="daily-calendar-wrap" class="daily-grid"></div>
+        <div id="achievements-list-wrap" class="shop-list hidden"></div>
+      </div>
+    </div>
+
+    <!-- PLAYER STATS & PROGRESSION MODAL -->
+    <div id="panel-stats" class="modal-screen">
+      <div class="modal-card">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-stats">◀</button>
+          <h2>STATS &amp; PROFILE</h2>
+          <div class="progress-pill compact">LV <span id="stats-level-val">1</span></div>
+        </div>
+        <div class="xp-bar-box">
+          <div class="xp-label-row"><span>EXPERIENCE</span><span id="stats-xp-text">0 / 120</span></div>
+          <div class="xp-track"><div id="stats-xp-fill" class="xp-fill"></div></div>
+        </div>
+        <div id="stats-grid" class="stats-grid"></div>
+      </div>
+    </div>
+
+    <!-- STORY CUTSCENES REPLAY MODAL -->
+    <div id="panel-cutscenes" class="modal-screen">
+      <div class="modal-card narrow">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-cutscenes">◀</button>
+          <h2>STORY CUTSCENES</h2>
+          <div style="width:44px"></div>
+        </div>
+        <div id="cutscenes-list" class="shop-list"></div>
+      </div>
+    </div>
+
+    <!-- UPGRADE SHOP MODAL -->
+    <div id="panel-shop" class="modal-screen">
+      <div class="modal-card">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-shop">◀</button>
+          <h2>UPGRADE SHOP</h2>
+          <div class="coin-pill compact"><span class="coin-icon">●</span><span class="sync-coins">0</span></div>
+        </div>
+        <div id="shop-grid" class="shop-list"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="panel-settings" class="modal-screen">
+      <div class="modal-card narrow">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-settings">◀</button>
+          <h2>SETTINGS</h2>
+          <div style="width:44px"></div>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <span>Sound Effects</span>
+            <button id="toggle-sfx" class="toggle-btn on">ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Background Music</span>
+            <button id="toggle-music" class="toggle-btn on">ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Day-Night &amp; Lightning</span>
+            <button id="toggle-weather" class="toggle-btn on">ON</button>
+          </div>
+          <div class="setting-row column">
+            <div class="setting-label-row">
+              <span>SFX Volume</span>
+              <span id="val-sfx-vol">80%</span>
+            </div>
+            <input type="range" id="range-sfx-vol" min="0" max="100" value="80" />
+          </div>
+          <div class="setting-row column">
+            <div class="setting-label-row">
+              <span>Music Volume</span>
+              <span id="val-music-vol">45%</span>
+            </div>
+            <input type="range" id="range-music-vol" min="0" max="100" value="45" />
+          </div>
+          <div class="setting-row column">
+            <div class="setting-label-row">
+              <span>Camera Sensitivity</span>
+              <span id="val-sens">1.0x</span>
+            </div>
+            <input type="range" id="range-sens" min="4" max="20" value="10" />
+          </div>
+          <div class="setting-row">
+            <span>Graphics Quality</span>
+            <div class="segmented" id="quality-segment">
+              <button data-q="low">LOW</button>
+              <button data-q="medium" class="active">MED</button>
+              <button data-q="high">HIGH</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span>Vibration Feedback</span>
+            <button id="toggle-vibe" class="toggle-btn on">ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Reset Save Data</span>
+            <button id="btn-reset-save" class="danger-btn">RESET</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDITS MODAL -->
+    <div id="panel-credits" class="modal-screen">
+      <div class="modal-card narrow">
+        <div class="modal-header">
+          <button class="back-btn" data-close="panel-credits">◀</button>
+          <h2>CREDITS</h2>
+          <div style="width:44px"></div>
+        </div>
+        <div class="credits-content">
+          <div class="studio-badge">★ YUV STUDIOS ★</div>
+          <div class="logo-badge">STICKMAN VS ZOMBIES</div>
+          <p><strong>Created By:</strong> Yuv (Made by Yuv)</p>
+          <p><strong>Engine:</strong> Three.js WebGL 3D</p>
+          <p><strong>Audio:</strong> Procedural Web Audio API</p>
+          <p><strong>Controls:</strong> Multi-Touch Pointer Events &amp; Keyboard</p>
+          <p><strong>Persistence:</strong> On-Device LocalStorage</p>
+          <p class="credits-note">20 missions, 5 regions, 4 campaign bosses, 10 skins, drivable vehicles, NPC companions, Safe House, Skill Tree, Endless Mode &amp; dynamic weather.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CINEMATIC CUTSCENE OVERLAY -->
+    <div id="cutscene-overlay" class="modal-screen cutscene-layer">
+      <div class="cutscene-bar top"></div>
+      <div class="cutscene-card">
+        <div class="cs-top-row">
+          <span id="cs-title" class="cs-title">PROLOGUE</span>
+          <span id="cs-step" class="cs-step">1/3</span>
+        </div>
+        <div class="cs-body-row">
+          <div id="cs-portrait" class="cs-portrait">🥷</div>
+          <div class="cs-dialogue">
+            <div id="cs-speaker" class="cs-speaker">HERO</div>
+            <p id="cs-text" class="cs-text"></p>
+          </div>
+        </div>
+        <div class="cs-actions">
+          <button id="cs-skip-btn" class="mini-link-btn">SKIP</button>
+          <button id="cs-next-btn" class="menu-btn btn-play compact-cs">NEXT ▶</button>
+        </div>
+      </div>
+      <div class="cutscene-bar bottom"></div>
+    </div>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hud-screen" class="screen hud-layer">
+      <!-- Top Bar -->
+      <div class="hud-top">
+        <div class="hud-left-cluster">
+          <div class="hud-bars">
+            <div class="bar-row">
+              <span class="bar-tag hp-tag">HP</span>
+              <div class="hud-bar-track hp-track">
+                <div id="hud-hp-fill" class="hud-bar-fill hp-fill"></div>
+                <span id="hud-hp-text" class="bar-value">100/100</span>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-tag st-tag">⚡</span>
+              <div class="hud-bar-track st-track">
+                <div id="hud-st-fill" class="hud-bar-fill st-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-chips">
+            <div class="hud-chip" id="hud-wave-chip">WAVE 1/1</div>
+            <div class="hud-chip enemy-chip">👾 <span id="hud-enemy-count">0</span></div>
+            <div class="hud-chip coin-chip">● <span id="hud-mission-coins">0</span></div>
+          </div>
+          <!-- Quick Consumable Belt -->
+          <div class="hud-items-belt">
+            <button id="btn-use-medkit" class="belt-btn" aria-label="Use Medkit">✚ <span id="cnt-medkit">2</span></button>
+            <button id="btn-use-shield" class="belt-btn" aria-label="Use Shield">🛡 <span id="cnt-shield">1</span></button>
+            <button id="btn-use-grenade" class="belt-btn" aria-label="Throw Grenade">💣 <span id="cnt-grenade">2</span></button>
+          </div>
+        </div>
+
+        <div class="hud-center-cluster">
+          <div id="hud-mission-title" class="hud-mission-title">M1: THE BEGINNING</div>
+          <div id="hud-objective" class="hud-objective">Escape the village</div>
+          <div class="obj-progress-track">
+            <div id="hud-obj-fill" class="obj-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-right-cluster">
+          <canvas id="minimap-canvas" width="96" height="96"></canvas>
+          <button id="btn-pause" class="hud-pause-btn" aria-label="Pause">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Boss HP Bar -->
+      <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+        <div class="boss-name-row">
+          <span id="boss-name">GIANT ZOMBIE</span>
+          <span id="boss-hp-num">500 / 500</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="boss-bar-fill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Mission Banner Toast -->
+      <div id="mission-toast" class="mission-toast hidden"></div>
+
+      <!-- Current Weapon Pill -->
+      <div class="hud-weapon-pill" id="hud-weapon-pill">
+        <div class="wpn-badge-name" id="hud-weapon-name">BASIC BLASTER</div>
+        <div class="wpn-ammo-row">
+          <span id="hud-ammo">12 / 12</span>
+          <span id="hud-reload-hint" class="reload-hint hidden">RELOADING...</span>
+        </div>
+      </div>
+
+      <!-- Crosshair -->
+      <div id="crosshair" class="crosshair">
+        <div class="ch-dot"></div>
+      </div>
+
+      <!-- ANDROID MULTI-TOUCH CONTROLS -->
+      <div id="touch-controls">
+        <!-- Left Side Virtual Joystick -->
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+
+        <!-- Right Side Camera Look Pad -->
+        <div id="camera-zone" class="camera-zone"></div>
+
+        <!-- Right Side Action Buttons -->
+        <div class="action-buttons-cluster">
+          <button id="btn-vehicle" class="touch-btn btn-vehicle hidden" aria-label="Drive Vehicle">
+            <span class="tbtn-ico">🚙</span>
+            <span class="tbtn-lbl" id="vehicle-btn-lbl">DRIVE</span>
+          </button>
+          <button id="btn-weapon-switch" class="touch-btn btn-switch" aria-label="Switch Weapon">
+            <span class="tbtn-ico">⇄</span>
+            <span class="tbtn-lbl">WPN</span>
+          </button>
+          <button id="btn-reload" class="touch-btn btn-reload" aria-label="Reload">
+            <span class="tbtn-ico">↻</span>
+            <span class="tbtn-lbl">RLD</span>
+          </button>
+          <button id="btn-sprint" class="touch-btn btn-sprint" aria-label="Sprint">
+            <span class="tbtn-ico">»</span>
+            <span class="tbtn-lbl">RUN</span>
+          </button>
+          <button id="btn-jump" class="touch-btn btn-jump" aria-label="Jump">
+            <span class="tbtn-ico">▲</span>
+            <span class="tbtn-lbl">JMP</span>
+          </button>
+          <button id="btn-melee" class="touch-btn btn-melee" aria-label="Melee Attack">
+            <span class="tbtn-ico">⚔</span>
+            <span class="tbtn-lbl">HIT</span>
+          </button>
+          <button id="btn-shoot" class="touch-btn btn-shoot" aria-label="Shoot">
+            <span class="tbtn-ico">◎</span>
+            <span class="tbtn-lbl">FIRE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="pause-screen" class="modal-screen overlay-dark">
+      <div class="modal-card narrow center-text">
+        <h2 class="result-title pause-title">PAUSED</h2>
+        <p id="pause-mission-label" class="result-sub">Mission 1</p>
+        <div class="result-buttons">
+          <button id="btn-resume" class="menu-btn btn-play compact-cta">▶ RESUME</button>
+          <button id="btn-pause-restart" class="menu-btn btn-accent compact-cta">↻ RESTART</button>
+          <button id="btn-pause-settings" class="menu-btn btn-secondary compact-cta">⚙ SETTINGS</button>
+          <button id="btn-pause-home" class="menu-btn btn-secondary compact-cta">⌂ HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MISSION COMPLETE SCREEN -->
+    <div id="victory-screen" class="modal-screen overlay-dark">
+      <div class="modal-card narrow center-text">
+        <div class="victory-stars" id="victory-stars">★★★</div>
+        <h2 class="result-title victory-title">MISSION CLEAR!</h2>
+        <p id="victory-mission-name" class="result-sub">The Beginning</p>
+        <div class="result-stats">
+          <div class="rstat"><span>REWARD</span><strong id="victory-coins">+120 ●</strong></div>
+          <div class="rstat"><span>ZOMBIES</span><strong id="victory-kills">0</strong></div>
+          <div class="rstat"><span>TIME</span><strong id="victory-time">0:00</strong></div>
+        </div>
+        <div id="victory-unlock-banner" class="unlock-banner hidden"></div>
+        <div class="result-buttons">
+          <button id="btn-next-mission" class="menu-btn btn-play compact-cta">NEXT MISSION ▶</button>
+          <button id="btn-victory-replay" class="menu-btn btn-accent compact-cta">↻ REPLAY</button>
+          <button id="btn-victory-home" class="menu-btn btn-secondary compact-cta">⌂ HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="modal-screen overlay-dark">
+      <div class="modal-card narrow center-text">
+        <h2 class="result-title defeat-title">DEFEATED!</h2>
+        <p id="gameover-reason" class="result-sub">The zombies overwhelmed you.</p>
+        <div class="result-stats">
+          <div class="rstat"><span>ZOMBIES</span><strong id="gameover-kills">0</strong></div>
+          <div class="rstat"><span>COINS</span><strong id="gameover-coins">+0 ●</strong></div>
+        </div>
+        <div class="result-buttons">
+          <button id="btn-retry-mission" class="menu-btn btn-play compact-cta">↻ RETRY</button>
+          <button id="btn-gameover-home" class="menu-btn btn-secondary compact-cta">⌂ HOME</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Game Scripts (100% offline bundled Three.js + Game Modules) -->
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/progression.js"></script>
+  <script src="js/cutscenes.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/zombies.js"></script>
+  <script src="js/companions.js"></script>
+  <script src="js/vehicles.js"></script>
+  <script src="js/environments.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
