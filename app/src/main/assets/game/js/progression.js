@@ -91,7 +91,7 @@
     { id: 'boss_1',      title: 'Boss Crusher',      icon: '👑', desc: 'Defeat any campaign boss.',     reward: 250, check: s => s.stats.bossesDefeated >= 1 },
     { id: 'boss_4',      title: 'Titan Tamer',       icon: '🏆', desc: 'Defeat 4 bosses.',              reward: 600, check: s => s.stats.bossesDefeated >= 4 },
     { id: 'missions_5',  title: 'Rising Hero',       icon: '🗺', desc: 'Clear 5 campaign missions.',    reward: 220, check: s => s.stats.missionsCleared >= 5 },
-    { id: 'missions_20', title: 'Legend of Yuv',     icon: '🌟', desc: 'Clear all 20 missions!',        reward: 1200,check: s => s.stats.missionsCleared >= 20 },
+    { id: 'missions_20', title: 'Legend of Yuvraj',  icon: '🌟', desc: 'Clear all 20 missions!',        reward: 1200,check: s => s.stats.missionsCleared >= 20 },
     { id: 'endless_5',   title: 'Wave Survivor',     icon: '♾', desc: 'Reach Wave 5 in Endless Mode.', reward: 260, check: s => s.stats.bestEndlessWave >= 5 },
     { id: 'secrets_3',   title: 'Secret Finder',     icon: '💎', desc: 'Find 3 hidden secret relics.',  reward: 240, check: s => s.stats.secretsCount >= 3 },
     { id: 'driver',      title: 'Road Warrior',      icon: '🚙', desc: 'Smash 5 zombies with a vehicle.',reward: 200, check: s => s.stats.roadkills >= 5 },

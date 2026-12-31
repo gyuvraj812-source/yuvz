@@ -1272,3 +1272,13 @@ html, body {
   .btn-vehicle { right: 80px; bottom: 132px; width: 54px; height: 54px; }
   .belt-btn { min-width: 44px; height: 34px; font-size: 10px; }
 }
+
+/* Explicit touch layering so HUD Pause, Consumables Belt, Joystick, Camera Pad & Action Buttons never block each other */
+.hud-top { position: relative; z-index: 22; }
+.hud-pause-btn { position: relative; z-index: 24; }
+.hud-items-belt { position: relative; z-index: 23; }
+#touch-controls { z-index: 16; }
+.camera-zone { z-index: 12; top: 82px; height: calc(100% - 82px); }
+.joystick-zone { z-index: 14; }
+.action-buttons-cluster { z-index: 20; }
+.touch-btn { z-index: 21; }

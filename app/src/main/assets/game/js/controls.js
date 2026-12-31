@@ -58,7 +58,7 @@
           e.preventDefault();
           global.SVZAudio.unlock();
           this.joyPointerId = e.pointerId;
-          joyZone.setPointerCapture(e.pointerId);
+          try { joyZone.setPointerCapture(e.pointerId); } catch (_) {}
           const rect = joyBase.getBoundingClientRect();
           this.joyOrigin.x = rect.left + rect.width / 2;
           this.joyOrigin.y = rect.top + rect.height / 2;
@@ -89,7 +89,7 @@
           e.preventDefault();
           global.SVZAudio.unlock();
           this.camPointerId = e.pointerId;
-          camZone.setPointerCapture(e.pointerId);
+          try { camZone.setPointerCapture(e.pointerId); } catch (_) {}
           this.camLast.x = e.clientX;
           this.camLast.y = e.clientY;
         }, { passive: false });

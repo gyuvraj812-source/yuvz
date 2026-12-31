@@ -96,7 +96,7 @@
         global.SVZUI.init(this);
         if (loadingFill) loadingFill.style.width = '100%';
 
-        // Show "MADE BY YUV" studio intro briefly before entering the live 3D home screen
+        // Show "MADE BY YUVRAJ" studio intro briefly before entering the live 3D home screen
         setTimeout(() => {
           try {
             this.goHome();
@@ -112,8 +112,10 @@
         if (loadingStatus) loadingStatus.textContent = 'Starting fallback view...';
         try { global.SVZUI.init(this); } catch (_) {}
         setTimeout(() => {
-          document.getElementById('loading-screen')?.classList.remove('active');
-          document.getElementById('home-screen')?.classList.add('active');
+          const ls = document.getElementById('loading-screen');
+          const hs = document.getElementById('home-screen');
+          if (ls) ls.classList.remove('active');
+          if (hs) hs.classList.add('active');
         }, 600);
       }
     }
@@ -190,6 +192,7 @@
       this.missionCoins = 0;
       this.missionTime = 0;
       this.bossSpawned = false;
+      this.gateToastShown = false;
       this.camYaw = 0;
       this.camPitch = 0.34;
 
@@ -829,6 +832,11 @@
         if (this.collected >= m.targetCount) this.completeMission();
       } else if (m.type === 'escape') {
         const need = m.killTarget || 0;
+        if (this.kills >= need && !this.gateToastShown) {
+          this.gateToastShown = true;
+          global.SVZAudio.pickup();
+          global.SVZUI.showToast('ESCAPE GATE UNLOCKED! Follow the green beacon!', 2600);
+        }
         objText = this.kills < need ? `Clear zombies (${this.kills}/${need}) → Gate` : 'Enter the green escape gate!';
         objPct = Math.min(100, (this.kills / Math.max(1, need)) * 100);
       }
@@ -857,11 +865,18 @@
     loop(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
       this.lastTime = now;
-      if (this.mode === 'home') this.updateHome(dt);
-      else if (this.mode === 'playing') this.updatePlaying(dt);
-      else if (this.mode === 'victory') { this.clock += dt; this.player.update(dt, 0, 0, false, false, true); this.env.update(dt, this.clock); }
-      this.renderer.render(this.scene, this.camera);
-      requestAnimationFrame((t) => this.loop(t));
+      try {
+        if (this.mode === 'home') this.updateHome(dt);
+        else if (this.mode === 'playing') this.updatePlaying(dt);
+        else if (this.mode === 'victory') { this.clock += dt; this.player.update(dt, 0, 0, false, false, true); this.env.update(dt, this.clock); }
+        if (this.renderer && this.scene && this.camera) {
+          this.renderer.render(this.scene, this.camera);
+        }
+      } catch (err) {
+        console.error('Frame error:', err);
+      } finally {
+        requestAnimationFrame((t) => this.loop(t));
+      }
     }
   }
 

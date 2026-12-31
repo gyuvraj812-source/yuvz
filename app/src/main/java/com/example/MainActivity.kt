@@ -131,6 +131,7 @@ fun StickmanGameScreen(onExitApp: () -> Unit) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
+  var webViewInstanceKey by remember { mutableStateOf(0) }
 
   BackHandler {
     val wv = webViewRef
@@ -171,84 +172,94 @@ fun StickmanGameScreen(onExitApp: () -> Unit) {
       .background(ComposeColor(0xFF0E1A2B))
       .testTag("game_container")
   ) {
-    AndroidView(
-      modifier = Modifier
-        .fillMaxSize()
-        .testTag("game_webview"),
-      factory = { ctx ->
-        WebView(ctx).apply {
-          setBackgroundColor(Color.parseColor("#0E1A2B"))
-          isHorizontalScrollBarEnabled = false
-          isVerticalScrollBarEnabled = false
-          overScrollMode = View.OVER_SCROLL_NEVER
+    androidx.compose.runtime.key(webViewInstanceKey) {
+      AndroidView(
+        modifier = Modifier
+          .fillMaxSize()
+          .testTag("game_webview"),
+        factory = { ctx ->
+          WebView(ctx).apply {
+            setBackgroundColor(Color.parseColor("#0E1A2B"))
+            isHorizontalScrollBarEnabled = false
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isFocusable = true
+            isFocusableInTouchMode = true
 
-          settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            allowFileAccess = true
-            allowContentAccess = true
-            mediaPlaybackRequiresUserGesture = false
-            useWideViewPort = true
-            loadWithOverviewMode = true
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            cacheMode = WebSettings.LOAD_DEFAULT
-          }
-
-          addJavascriptInterface(AndroidGameBridge(context.applicationContext), "AndroidBridge")
-
-          webChromeClient = object : WebChromeClient() {
-            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-              if (consoleMessage != null) {
-                Log.d(
-                  "SVZWeb",
-                  "${consoleMessage.messageLevel()}: ${consoleMessage.message()} (${consoleMessage.sourceId()}:${consoleMessage.lineNumber()})"
-                )
-              }
-              return true
+            settings.apply {
+              javaScriptEnabled = true
+              domStorageEnabled = true
+              allowFileAccess = true
+              allowContentAccess = true
+              mediaPlaybackRequiresUserGesture = false
+              useWideViewPort = true
+              loadWithOverviewMode = true
+              setSupportZoom(false)
+              builtInZoomControls = false
+              displayZoomControls = false
+              cacheMode = WebSettings.LOAD_DEFAULT
             }
-          }
 
-          webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(
-              view: WebView?,
-              request: WebResourceRequest?
-            ): WebResourceResponse? {
-              val uri = request?.url ?: return null
-              if (uri.host != LOCAL_ASSET_HOST) return null
-              val path = uri.path ?: return null
-              if (!path.startsWith("/assets/")) return null
-              val assetPath = path.removePrefix("/assets/")
-              return try {
-                val stream = ctx.assets.open(assetPath)
-                WebResourceResponse(mimeTypeForPath(assetPath), "UTF-8", stream)
-              } catch (_: IOException) {
-                null
+            addJavascriptInterface(AndroidGameBridge(context.applicationContext), "AndroidBridge")
+
+            webChromeClient = object : WebChromeClient() {
+              override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                if (consoleMessage != null) {
+                  Log.d(
+                    "SVZWeb",
+                    "${consoleMessage.messageLevel()}: ${consoleMessage.message()} (${consoleMessage.sourceId()}:${consoleMessage.lineNumber()})"
+                  )
+                }
+                return true
               }
             }
 
-            override fun shouldOverrideUrlLoading(
-              view: WebView?,
-              request: WebResourceRequest?
-            ): Boolean {
-              val host = request?.url?.host
-              return host != LOCAL_ASSET_HOST
+            webViewClient = object : WebViewClient() {
+              override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+              ): WebResourceResponse? {
+                val uri = request?.url ?: return null
+                if (uri.host != LOCAL_ASSET_HOST) return null
+                val path = uri.path ?: return null
+                if (!path.startsWith("/assets/")) return null
+                val assetPath = path.removePrefix("/assets/")
+                return try {
+                  val stream = ctx.assets.open(assetPath)
+                  val headers = mapOf("Access-Control-Allow-Origin" to "*")
+                  WebResourceResponse(mimeTypeForPath(assetPath), "UTF-8", 200, "OK", headers, stream)
+                } catch (_: IOException) {
+                  null
+                }
+              }
+
+              override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+              ): Boolean {
+                val host = request?.url?.host
+                return host != LOCAL_ASSET_HOST
+              }
+
+              override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?
+              ): Boolean {
+                try {
+                  view?.destroy()
+                } catch (_: Exception) {}
+                webViewRef = null
+                webViewInstanceKey++
+                return true
+              }
             }
 
-            override fun onRenderProcessGone(
-              view: WebView?,
-              detail: RenderProcessGoneDetail?
-            ): Boolean {
-              view?.reload()
-              return true
-            }
+            loadUrl(START_URL)
+            requestFocus()
+            webViewRef = this
           }
-
-          loadUrl(START_URL)
-          webViewRef = this
         }
-      }
-    )
+      )
+    }
   }
 }

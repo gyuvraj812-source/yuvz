@@ -38,10 +38,10 @@
       ]
     },
     m20_finale: {
-      title: 'VICTORY: LEGEND OF YUV',
+      title: 'VICTORY: LEGEND OF YUVRAJ',
       slides: [
         { speaker: 'NARRATOR', icon: '🎉', color: '#a3e635', text: 'Against every wave and titan boss, the stickman heroes saved the entire world!' },
-        { speaker: 'YUV STUDIOS', icon: '★', color: '#fde047', text: 'Thank you for playing Stickman vs Zombies! Try Endless Mode to beat your high score!' }
+        { speaker: 'YUVRAJ STUDIOS', icon: '★', color: '#fde047', text: 'Thank you for playing Stickman vs Zombies! Try Endless Mode to beat your high score!' }
       ]
     }
   };

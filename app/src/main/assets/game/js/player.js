@@ -149,7 +149,7 @@
       speedBonus: 1.8,
       damageBonus: 0.35,
       hat: 'halo',
-      desc: 'Legendary galaxy hero forged by Yuv Studios!'
+      desc: 'Legendary galaxy hero forged by Yuvraj Studios!'
     }
   ];
 

@@ -400,9 +400,31 @@
       this.weatherParticles = pts;
     }
 
+    findClearSpot(x, z, pad = 1.6) {
+      const lim = this.arenaHalf - 1.6;
+      const clamp = (v) => Math.max(-lim, Math.min(lim, v));
+      const isClear = (cx, cz) => {
+        for (const ob of this.obstacles) {
+          if (cx > ob.minX - pad && cx < ob.maxX + pad && cz > ob.minZ - pad && cz < ob.maxZ + pad) return false;
+        }
+        return true;
+      };
+      const sx = clamp(x), sz = clamp(z);
+      if (isClear(sx, sz)) return [sx, sz];
+      for (let r = 1.8; r <= 12; r += 1.4) {
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+          const cx = clamp(sx + Math.cos(a) * r);
+          const cz = clamp(sz + Math.sin(a) * r);
+          if (isClear(cx, cz)) return [cx, cz];
+        }
+      }
+      return [0, 0];
+    }
+
     buildObjectives(mission) {
       const half = this.arenaHalf * 0.72;
       if (mission.type === 'escape') {
+        const [ex, ez] = this.findClearSpot(0, -half, 1.8);
         const g = new THREE.Group();
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(2.1, 0.2, 10, 24),
@@ -416,9 +438,9 @@
         );
         beam.position.y = 4;
         g.add(ring, beam);
-        g.position.set(0, 0, -half);
+        g.position.set(ex, 0, ez);
         this.group.add(g);
-        this.objectives.push({ kind: 'escape', mesh: g, pos: g.position.clone(), done: false, radius: 2.6 });
+        this.objectives.push({ kind: 'escape', mesh: g, pos: g.position.clone(), done: false, radius: 2.8 });
       } else if (mission.type === 'collect') {
         const coords = [
           [-half * 0.78, -half * 0.55],
@@ -428,7 +450,8 @@
           [0, -half * 0.85]
         ];
         for (let i = 0; i < mission.targetCount; i++) {
-          const [cx, cz] = coords[i % coords.length];
+          const [rawX, rawZ] = coords[i % coords.length];
+          const [cx, cz] = this.findClearSpot(rawX, rawZ, 1.5);
           const g = new THREE.Group();
           const gem = new THREE.Mesh(
             new THREE.OctahedronGeometry(0.62),
@@ -444,7 +467,7 @@
           g.add(gem, halo);
           g.position.set(cx, 0, cz);
           this.group.add(g);
-          this.objectives.push({ kind: 'collect', mesh: g, gem, pos: g.position.clone(), done: false, radius: 1.9 });
+          this.objectives.push({ kind: 'collect', mesh: g, gem, pos: g.position.clone(), done: false, radius: 2.1 });
         }
       } else if (mission.type === 'rescue') {
         const coords = [
@@ -453,7 +476,8 @@
           [0, -half * 0.85]
         ];
         for (let i = 0; i < mission.targetCount; i++) {
-          const [rx, rz] = coords[i % coords.length];
+          const [rawX, rawZ] = coords[i % coords.length];
+          const [rx, rz] = this.findClearSpot(rawX, rawZ, 1.7);
           const g = new THREE.Group();
           const helper = global.SVZBuildStickman('nova');
           helper.root.scale.setScalar(0.85);
@@ -472,7 +496,7 @@
           g.add(cage, ring);
           g.position.set(rx, 0, rz);
           this.group.add(g);
-          this.objectives.push({ kind: 'rescue', mesh: g, cage, pos: g.position.clone(), done: false, radius: 2.3 });
+          this.objectives.push({ kind: 'rescue', mesh: g, cage, pos: g.position.clone(), done: false, radius: 2.5 });
         }
       }
     }
